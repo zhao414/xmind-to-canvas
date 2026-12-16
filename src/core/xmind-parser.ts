@@ -2,6 +2,56 @@ import { XMindWorkbook, XMindSheet, XMindNode, ImageResource } from './types';
 import JSZip from 'jszip';
 
 /**
+ * Normalize an explicit XMind svg:fill value to the JSON Canvas #RRGGBB format.
+ * Alpha is dropped because JSON Canvas colors are RGB; fully transparent fills
+ * are treated as no explicit highlight.
+ */
+function normalizeExplicitFillColor(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed)) {
+    return undefined;
+  }
+
+  if (trimmed.length === 9) {
+    if (trimmed.slice(7).toLowerCase() === '00') {
+      return undefined;
+    }
+    return trimmed.slice(0, 7).toUpperCase();
+  }
+
+  if (trimmed.length === 4) {
+    const r = trimmed[1];
+    const g = trimmed[2];
+    const b = trimmed[3];
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+
+  return trimmed.toUpperCase();
+}
+
+/**
+ * Read only the topic's own explicit fill color. Theme colors and inherited
+ * styles are intentionally ignored.
+ */
+function extractExplicitFillColor(topic: Record<string, unknown>): string | undefined {
+  const style = topic.style;
+  if (!style || typeof style !== 'object' || Array.isArray(style)) {
+    return undefined;
+  }
+
+  const properties = (style as Record<string, unknown>).properties;
+  if (!properties || typeof properties !== 'object' || Array.isArray(properties)) {
+    return undefined;
+  }
+
+  return normalizeExplicitFillColor((properties as Record<string, unknown>)['svg:fill']);
+}
+
+/**
  * XMind file parser - parses .xmind files (which are ZIP archives)
  */
 export class XMindParser {
@@ -164,6 +214,11 @@ export class XMindParser {
       title,
       children: [],
     };
+
+    const fillColor = extractExplicitFillColor(topic);
+    if (fillColor) {
+      node.fillColor = fillColor;
+    }
 
     // Extract notes if available
     if (topic.notes) {

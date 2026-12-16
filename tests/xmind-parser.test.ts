@@ -154,6 +154,126 @@ describe('XMindParser', () => {
     });
   });
 
+  describe('Explicit Highlight Colors', () => {
+    it('should extract explicit svg:fill colors from root and child topics', async () => {
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Highlight Colors',
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          style: { properties: { 'svg:fill': '#FDD834FF' } },
+          children: [
+            {
+              id: 'child-1',
+              title: 'Highlighted',
+              style: { properties: { 'svg:fill': '#fdd834' } },
+            },
+            { id: 'child-2', title: 'Plain' },
+          ],
+        },
+      });
+      const result = await parser.parse(await builder.build());
+      const root = result.sheets[0].rootTopic;
+
+      expect(root.fillColor).toBe('#FDD834');
+      expect(root.children![0].fillColor).toBe('#FDD834');
+      expect(root.children![1].fillColor).toBeUndefined();
+    });
+
+    it('should normalize supported hex formats and ignore invalid fills', async () => {
+      const cases = [
+        { id: 'short', fill: '#abc', expected: '#AABBCC' },
+        { id: 'rgb-alpha', fill: '#11223380', expected: '#112233' },
+        { id: 'transparent', fill: '#11223300', expected: undefined },
+        { id: 'inherit', fill: 'inherit', expected: undefined },
+        { id: 'named', fill: 'red', expected: undefined },
+        { id: 'bad-length', fill: '#abcd', expected: undefined },
+      ];
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Normalization',
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          children: cases.map((c) => ({
+            id: c.id,
+            title: c.id,
+            style: { properties: { 'svg:fill': c.fill } },
+          })),
+        },
+      });
+      const result = await parser.parse(await builder.build());
+      const children = result.sheets[0].rootTopic.children!;
+
+      for (const { id, expected } of cases) {
+        const node = children.find((c) => c.id === id);
+        expect(node, id).toBeDefined();
+        expect(node!.fillColor, id).toBe(expected);
+      }
+    });
+
+    it('should ignore theme colors and style properties other than svg:fill', async () => {
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Theme Colors',
+        theme: {
+          centralTopic: { fill: { color: '#ef6c70' }, color: '#ef6c70' },
+          mainTopic: { fill: { color: '#d02f48' }, color: '#d02f48' },
+          subTopic: { fill: { color: '#7c1c2b' }, color: '#7c1c2b' },
+        },
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          style: { properties: { 'alignment-by-level': 'center' } },
+          children: [
+            {
+              id: 'child-1',
+              title: 'Pattern Only',
+              style: { properties: { 'fill-pattern': 'solid' } },
+            },
+            { id: 'child-2', title: 'No Style' },
+          ],
+        },
+      });
+      const result = await parser.parse(await builder.build());
+      const root = result.sheets[0].rootTopic;
+
+      expect(root.fillColor).toBeUndefined();
+      expect(root.children![0].fillColor).toBeUndefined();
+      expect(root.children![1].fillColor).toBeUndefined();
+    });
+
+    it('should keep an explicit fill color even when theme defines defaults', async () => {
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Explicit Beats Theme',
+        theme: { centralTopic: { fill: { color: '#ef6c70' } } },
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          style: { properties: { 'svg:fill': '#123456' } },
+          children: [
+            {
+              id: 'child-1',
+              title: 'Child',
+              style: { properties: { 'svg:fill': '#654321' } },
+            },
+          ],
+        },
+      });
+      const result = await parser.parse(await builder.build());
+      const root = result.sheets[0].rootTopic;
+
+      expect(root.fillColor).toBe('#123456');
+      expect(root.children![0].fillColor).toBe('#654321');
+    });
+  });
+
   describe('Error Handling', () => {
     it('should reject invalid ZIP files', async () => {
       const invalidBuffer = new ArrayBuffer(100);

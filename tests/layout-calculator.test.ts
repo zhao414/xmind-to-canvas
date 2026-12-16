@@ -11,6 +11,7 @@ import {
   createSimpleXMind, 
   createXMindWithImages, 
   createComplexXMind,
+  XMindBuilder,
 } from './fixtures/xmind-builder';
 
 describe('LayoutCalculator', () => {
@@ -225,6 +226,41 @@ describe('LayoutCalculator', () => {
       
       const layout = await calculator.calculate(xmindData, options);
       expect(layout.children.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Explicit Highlight Colors', () => {
+    it('should pass explicit fill colors through layout without changing the graph', async () => {
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Colors',
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          style: { properties: { 'svg:fill': '#FDD834FF' } },
+          children: [
+            {
+              id: 'child-1',
+              title: 'Child',
+              style: { properties: { 'svg:fill': '#00FF00' } },
+            },
+            { id: 'child-2', title: 'Plain' },
+          ],
+        },
+      });
+      const xmindData = await parser.parse(await builder.build());
+      const layout = await calculator.calculate(xmindData, DEFAULT_OPTIONS);
+
+      const root = layout.children.find((n: any) => n.id === 'root-1') as any;
+      const colored = layout.children.find((n: any) => n.id === 'child-1') as any;
+      const plain = layout.children.find((n: any) => n.id === 'child-2') as any;
+
+      expect(root.fillColor).toBe('#FDD834');
+      expect(colored.fillColor).toBe('#00FF00');
+      expect(plain.fillColor).toBeUndefined();
+      expect(layout.children).toHaveLength(3);
+      expect(layout.edges).toHaveLength(2);
     });
   });
 

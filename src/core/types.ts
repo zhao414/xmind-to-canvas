@@ -25,6 +25,7 @@ export interface XMindNode {
   labels?: string[];
   markers?: string[];
   image?: XMindImage;  // image attached to this node
+  fillColor?: string;  // normalized #RRGGBB explicit topic fill color; theme colors are not derived
 }
 
 export interface XMindSheet {

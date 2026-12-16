@@ -249,6 +249,7 @@ interface XMindNode {
   labels?: string[];
   markers?: string[];
   image?: XMindImage;
+  fillColor?: string;
 }
 ```
 
@@ -260,6 +261,7 @@ interface XMindNode {
 - `labels?: string[]` - Labels/tags
 - `markers?: string[]` - Markers/icons
 - `image?: XMindImage` - Image attached to the node
+- `fillColor?: string` - Normalized `#RRGGBB` color from an explicit topic fill (`style.properties["svg:fill"]`); theme-derived colors are ignored
 
 ---
 
@@ -330,7 +332,7 @@ interface CanvasNode {
 - `y: number` - Y coordinate
 - `width: number` - Node width
 - `height: number` - Node height
-- `color?: string` - Optional color
+- `color?: string` - Optional normalized `#RRGGBB` color copied from an explicit XMind topic fill
 - `text?: string` - Text content (for text nodes)
 - `file?: string` - File path (for file nodes)
 - `url?: string` - URL (for link nodes)

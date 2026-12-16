@@ -19,6 +19,7 @@ export interface XMindNode {
     labels?: string[];
     markers?: string[];
     image?: XMindImage;
+    fillColor?: string;
 }
 export interface XMindSheet {
     id: string;

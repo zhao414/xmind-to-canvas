@@ -61,6 +61,7 @@ export class CanvasGenerator {
     const y = Math.round(elkNode.y || 0);
     const width = Math.round(elkNode.width || 200);
     const height = Math.round(elkNode.height || 80);
+    const colorProps = elkNode.fillColor ? { color: elkNode.fillColor } : {};
 
     // If node has an image, create an image file node
     if (elkNode.hasImage && elkNode.imageSrc) {
@@ -77,6 +78,7 @@ export class CanvasGenerator {
       const imageNode: CanvasNode = {
         id: elkNode.id,
         type: 'file',
+        ...colorProps,
         x,
         y,
         width,
@@ -90,6 +92,7 @@ export class CanvasGenerator {
         const textNode: CanvasNode = {
           id: `${elkNode.id}-title`,
           type: 'text',
+          ...colorProps,
           x,
           y: y + height + 10, // Position below the image
           width,
@@ -103,6 +106,7 @@ export class CanvasGenerator {
       const textNode: CanvasNode = {
         id: elkNode.id,
         type: 'text',
+        ...colorProps,
         x,
         y,
         width,

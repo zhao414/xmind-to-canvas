@@ -8,6 +8,7 @@ export interface ExtendedElkNode extends ElkNode {
     imageSrc?: string;
     imageWidth?: number;
     imageHeight?: number;
+    fillColor?: string;
 }
 /**
  * Layout calculator using ELK.js

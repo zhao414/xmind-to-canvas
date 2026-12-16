@@ -16,12 +16,14 @@ export interface TestXMindNode {
     width?: number;
     height?: number;
   };
+  style?: Record<string, unknown>;
 }
 
 export interface TestXMindSheet {
   id: string;
   title: string;
   rootTopic: TestXMindNode;
+  theme?: Record<string, unknown>;
 }
 
 export interface TestImage {
@@ -45,6 +47,7 @@ export class XMindBuilder {
       id: sheet.id,
       title: sheet.title,
       rootTopic: this.buildTopic(sheet.rootTopic),
+      ...(sheet.theme ? { theme: sheet.theme } : {}),
     };
     this.sheets.push(sheetData);
     return this;
@@ -81,6 +84,10 @@ export class XMindBuilder {
         width: node.image.width || 200,
         height: node.image.height || 150,
       };
+    }
+
+    if (node.style) {
+      topic.style = node.style;
     }
 
     if (node.children && node.children.length > 0) {

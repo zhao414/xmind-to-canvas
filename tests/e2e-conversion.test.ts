@@ -243,6 +243,51 @@ describe('End-to-End Conversion Tests', () => {
     });
   });
 
+  describe('Explicit Highlight Colors', () => {
+    it('should preserve only explicit highlight colors and ignore theme colors', async () => {
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Highlight Colors',
+        theme: {
+          centralTopic: { fill: { color: '#ef6c70' }, color: '#ef6c70' },
+          mainTopic: { fill: { color: '#d02f48' }, color: '#d02f48' },
+          subTopic: { fill: { color: '#7c1c2b' }, color: '#7c1c2b' },
+        },
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          style: { properties: { 'svg:fill': '#FDD834FF' } },
+          children: [
+            {
+              id: 'child-1',
+              title: 'Highlighted',
+              style: { properties: { 'svg:fill': '#fdd834' } },
+            },
+            {
+              id: 'child-2',
+              title: 'Theme Only',
+              style: { properties: { 'fill-pattern': 'solid' } },
+            },
+          ],
+        },
+      });
+      const buffer = await builder.build();
+      const { canvasData } = await convertXMindToCanvas(buffer);
+
+      const colored = canvasData.nodes.filter((node) => 'color' in node);
+      expect(colored.map((node) => node.id).sort()).toEqual(['child-1', 'root-1']);
+      expect(colored.every((node) => node.color === '#FDD834')).toBe(true);
+      expect(canvasData.nodes.find((n) => n.id === 'child-2')).not.toHaveProperty('color');
+      expect(canvasData.edges.every((edge) => !('color' in edge))).toBe(true);
+      expect(canvasData.nodes).toHaveLength(3);
+      expect(canvasData.edges).toHaveLength(2);
+
+      const serialized = JSON.parse(JSON.stringify(canvasData));
+      expect(serialized.nodes.find((n: any) => n.id === 'root-1').color).toBe('#FDD834');
+    });
+  });
+
   describe('JSON Canvas Specification Compliance', () => {
     it('should conform to JSON Canvas 1.0 specification', async () => {
       const xmindBuffer = await createComplexXMind();

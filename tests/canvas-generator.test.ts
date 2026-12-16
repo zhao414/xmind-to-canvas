@@ -12,6 +12,8 @@ import {
   createSimpleXMind, 
   createXMindWithImages, 
   createComplexXMind,
+  XMindBuilder,
+  createTestPngImage,
 } from './fixtures/xmind-builder';
 
 describe('CanvasGenerator', () => {
@@ -194,6 +196,86 @@ describe('CanvasGenerator', () => {
       const titleNodes = canvas.nodes.filter(n => n.id.endsWith('-title'));
       // This is optional behavior, just verify it doesn't break anything
       expect(Array.isArray(titleNodes)).toBe(true);
+    });
+  });
+
+  describe('Explicit Highlight Colors', () => {
+    it('should add color to text nodes only when explicit fill exists', async () => {
+      const builder = new XMindBuilder();
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Text Colors',
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          style: { properties: { 'svg:fill': '#FDD834FF' } },
+          children: [
+            {
+              id: 'child-1',
+              title: 'Highlighted',
+              style: { properties: { 'svg:fill': '#fdd834' } },
+            },
+            { id: 'child-2', title: 'Plain' },
+          ],
+        },
+      });
+      const xmindData = await parser.parse(await builder.build());
+      const layout = await calculator.calculate(xmindData, DEFAULT_OPTIONS);
+      const canvas = generator.generate(layout);
+
+      expect(canvas.nodes.find((n) => n.id === 'root-1' && n.type === 'text')?.color).toBe('#FDD834');
+      expect(canvas.nodes.find((n) => n.id === 'child-1' && n.type === 'text')?.color).toBe('#FDD834');
+      expect(canvas.nodes.find((n) => n.id === 'child-2' && n.type === 'text')).not.toHaveProperty('color');
+      expect(canvas.edges.every((edge) => !('color' in edge))).toBe(true);
+    });
+
+    it('should color image file nodes and their title nodes', async () => {
+      const builder = new XMindBuilder();
+      builder.addImage('test-image.png', createTestPngImage());
+      builder.addSheet({
+        id: 'sheet-1',
+        title: 'Image Colors',
+        rootTopic: {
+          id: 'root-1',
+          title: 'Root',
+          children: [
+            {
+              id: 'img-title',
+              title: 'Captioned',
+              image: { src: 'test-image.png', width: 100, height: 80 },
+              style: { properties: { 'svg:fill': '#FDD834FF' } },
+            },
+            {
+              id: 'img-empty',
+              title: '',
+              image: { src: 'test-image.png', width: 100, height: 80 },
+              style: { properties: { 'svg:fill': '#11223380' } },
+            },
+            {
+              id: 'img-plain',
+              title: 'Plain',
+              image: { src: 'test-image.png', width: 100, height: 80 },
+            },
+          ],
+        },
+      });
+      const xmindData = await parser.parse(await builder.build());
+      const layout = await calculator.calculate(xmindData, DEFAULT_OPTIONS);
+      const canvas = generator.generate(layout);
+
+      const fileWithTitle = canvas.nodes.find((n) => n.id === 'img-title');
+      const titleNode = canvas.nodes.find((n) => n.id === 'img-title-title');
+      const emptyFile = canvas.nodes.find((n) => n.id === 'img-empty');
+
+      expect(fileWithTitle?.type).toBe('file');
+      expect(fileWithTitle?.color).toBe('#FDD834');
+      expect(titleNode?.type).toBe('text');
+      expect(titleNode?.color).toBe('#FDD834');
+      expect(emptyFile?.type).toBe('file');
+      expect(emptyFile?.color).toBe('#112233');
+      expect(canvas.nodes.some((n) => n.id === 'img-empty-title')).toBe(false);
+      expect(canvas.nodes.find((n) => n.id === 'img-plain')).not.toHaveProperty('color');
+      expect(canvas.nodes.find((n) => n.id === 'img-plain-title')).not.toHaveProperty('color');
     });
   });
 

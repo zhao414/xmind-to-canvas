@@ -9,6 +9,7 @@ export interface ExtendedElkNode extends ElkNode {
   imageSrc?: string;
   imageWidth?: number;
   imageHeight?: number;
+  fillColor?: string;
 }
 
 /**
@@ -112,6 +113,10 @@ export class LayoutCalculator {
       elkNode.imageSrc = node.image.src;
       elkNode.imageWidth = node.image.width;
       elkNode.imageHeight = node.image.height;
+    }
+
+    if (node.fillColor) {
+      elkNode.fillColor = node.fillColor;
     }
 
     nodes.push(elkNode);
