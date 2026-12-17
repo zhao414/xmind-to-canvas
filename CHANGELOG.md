@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Preserve explicit XMind topic fill colors (`style.properties["svg:fill"]`) as JSON Canvas node colors, normalized to `#RRGGBB`; theme-derived colors are ignored
+- Enable node auto-size for Advanced Canvas by setting `dynamicHeight: true` on all generated nodes
 
 ## [1.0.6] - 2026-01-22
 

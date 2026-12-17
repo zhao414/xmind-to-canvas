@@ -105,6 +105,40 @@ describe('CanvasGenerator', () => {
         expect(Number.isInteger(node.height)).toBe(true);
       }
     });
+
+    it('should enable auto-size on all generated nodes', async () => {
+      const xmindBuffer = await createComplexXMind();
+      const xmindData = await parser.parse(xmindBuffer);
+      const layout = await calculator.calculate(xmindData, DEFAULT_OPTIONS);
+      const canvas = generator.generate(layout);
+
+      expect(canvas.nodes.length).toBeGreaterThan(0);
+      for (const node of canvas.nodes) {
+        expect(node.dynamicHeight).toBe(true);
+      }
+      for (const edge of canvas.edges) {
+        expect('dynamicHeight' in edge).toBe(false);
+      }
+    });
+
+    it('should enable auto-size on image file nodes and their title nodes', async () => {
+      const xmindBuffer = await createComplexXMind();
+      const xmindData = await parser.parse(xmindBuffer);
+      const layout = await calculator.calculate(xmindData, DEFAULT_OPTIONS);
+      const canvas = generator.generate(layout);
+
+      const fileNodes = canvas.nodes.filter(n => n.type === 'file');
+      expect(fileNodes.length).toBeGreaterThan(0);
+
+      for (const fileNode of fileNodes) {
+        expect(fileNode.dynamicHeight).toBe(true);
+        const titleNode = canvas.nodes.find(n => n.id === `${fileNode.id}-title`);
+        if (titleNode) {
+          expect(titleNode.type).toBe('text');
+          expect(titleNode.dynamicHeight).toBe(true);
+        }
+      }
+    });
   });
 
   describe('Edge Properties', () => {

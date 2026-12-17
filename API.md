@@ -318,6 +318,7 @@ interface CanvasNode {
   y: number;
   width: number;
   height: number;
+  dynamicHeight?: boolean;
   color?: string;
   text?: string;
   file?: string;
@@ -332,6 +333,7 @@ interface CanvasNode {
 - `y: number` - Y coordinate
 - `width: number` - Node width
 - `height: number` - Node height
+- `dynamicHeight?: boolean` - Advanced JSON Canvas auto-height flag; generated nodes set this to `true` for Advanced Canvas's auto node resizing. It adjusts height only; standard JSON Canvas clients ignore this extension field
 - `color?: string` - Optional normalized `#RRGGBB` color copied from an explicit XMind topic fill
 - `text?: string` - Text content (for text nodes)
 - `file?: string` - File path (for file nodes)

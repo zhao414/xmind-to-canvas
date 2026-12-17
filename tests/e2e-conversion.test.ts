@@ -66,6 +66,18 @@ describe('End-to-End Conversion Tests', () => {
         expect(canvasNodeIds).toContain(id);
       }
     });
+
+    it('should enable auto-size on all generated nodes', async () => {
+      const xmindBuffer = await createXMindWithImages();
+      const { canvasData } = await convertXMindToCanvas(xmindBuffer);
+
+      expect(canvasData.nodes.length).toBeGreaterThan(0);
+      expect(canvasData.nodes.every((node) => node.dynamicHeight === true)).toBe(true);
+      expect(canvasData.edges.every((edge) => !('dynamicHeight' in edge))).toBe(true);
+
+      const serialized = JSON.parse(JSON.stringify(canvasData));
+      expect(serialized.nodes.every((node: any) => node.dynamicHeight === true)).toBe(true);
+    });
   });
 
   describe('Image Conversion Tests', () => {

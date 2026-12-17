@@ -83,6 +83,7 @@ export class CanvasGenerator {
         y,
         width,
         height,
+        dynamicHeight: true,
         file: imagePath,
       };
       nodes.push(imageNode);
@@ -97,6 +98,7 @@ export class CanvasGenerator {
           y: y + height + 10, // Position below the image
           width,
           height: 40,
+          dynamicHeight: true,
           text: `### ${title}`,
         };
         nodes.push(textNode);
@@ -111,6 +113,7 @@ export class CanvasGenerator {
         y,
         width,
         height,
+        dynamicHeight: true,
         text: `### ${title}`,
       };
       nodes.push(textNode);

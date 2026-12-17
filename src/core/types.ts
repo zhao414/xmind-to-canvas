@@ -47,6 +47,7 @@ export interface CanvasNode {
   y: number;
   width: number;
   height: number;
+  dynamicHeight?: boolean;  // Advanced JSON Canvas: auto-size node height (Advanced Canvas)
   color?: string;
   text?: string;
   file?: string;

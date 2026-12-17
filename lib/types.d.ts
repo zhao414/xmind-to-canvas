@@ -37,6 +37,7 @@ export interface CanvasNode {
     y: number;
     width: number;
     height: number;
+    dynamicHeight?: boolean;
     color?: string;
     text?: string;
     file?: string;

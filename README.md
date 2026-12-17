@@ -13,6 +13,7 @@ Convert XMind mind map files to JSON Canvas format for seamless integration in O
 - 📊 Convert XMind files (.xmind) to JSON Canvas format (.canvas)
 - 🎨 Automatic layout calculation using professional graph layout engine
 - 🖍️ Preserve explicit XMind topic fill colors as JSON Canvas node colors
+- 🪄 Enable node auto-height for Advanced Canvas (`dynamicHeight: true`) on generated nodes
 - 🔄 Support for multiple XMind versions (legacy, Zen, 2020+)
 - 🎯 Right-click context menu for easy conversion (plugin only)
 - ⚡ Command palette integration (plugin only)
